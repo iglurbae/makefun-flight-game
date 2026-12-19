@@ -96,24 +96,19 @@ float hash(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 45.164))) * 4
 void main() {
   vec3 d = normalize(vDir);
   float h = clamp(d.y, -0.12, 1.0);
-  vec3 zenith = vec3(0.05, 0.07, 0.24);
-  vec3 mid = vec3(0.36, 0.16, 0.44);
-  vec3 horizon = vec3(0.98, 0.45, 0.26);
+  vec3 zenith = vec3(0.10, 0.42, 0.86);
+  vec3 mid = vec3(0.38, 0.70, 0.96);
+  vec3 horizon = vec3(0.92, 0.96, 0.98);
   vec3 col = mix(horizon, mid, smoothstep(0.0, 0.22, h));
   col = mix(col, zenith, smoothstep(0.18, 0.75, h));
   float sunAmt = pow(max(dot(d, normalize(uSunDir)), 0.0), 18.0);
-  col += vec3(1.0, 0.52, 0.22) * sunAmt * 0.85;
-  col += vec3(1.0, 0.75, 0.45) * pow(max(dot(d, normalize(uSunDir)), 0.0), 220.0) * 1.6;
-  // Aurora curtains over the northern sky.
-  float north = smoothstep(0.1, 0.75, -d.z) * smoothstep(0.08, 0.3, d.y) * (1.0 - smoothstep(0.55, 0.95, d.y));
-  float wave = sin(d.x * 9.0 + uTime * 0.14 + sin(d.x * 23.0 - uTime * 0.07) * 1.6);
+  col += vec3(1.0, 0.92, 0.70) * sunAmt * 0.55;
+  col += vec3(1.0, 0.98, 0.90) * pow(max(dot(d, normalize(uSunDir)), 0.0), 220.0) * 1.8;
+  // Thin smoke haze band over the fireline to the north.
+  float north = smoothstep(0.1, 0.75, -d.z) * smoothstep(0.02, 0.16, d.y) * (1.0 - smoothstep(0.22, 0.55, d.y));
+  float wave = sin(d.x * 9.0 + uTime * 0.10 + sin(d.x * 23.0 - uTime * 0.05) * 1.6);
   float curtain = north * (0.38 + 0.62 * smoothstep(0.1, 0.95, wave * 0.5 + 0.5));
-  col += vec3(0.15, 0.95, 0.55) * curtain * 0.58;
-  col += vec3(0.45, 0.25, 0.95) * curtain * smoothstep(0.3, 0.8, d.y) * 0.36;
-  // Early stars up high.
-  vec3 cell = floor(d * 160.0);
-  float star = step(0.997, hash(cell)) * smoothstep(0.25, 0.8, d.y);
-  col += vec3(star) * (0.55 + 0.45 * sin(uTime * 2.0 + hash(cell + 1.0) * 40.0));
+  col = mix(col, vec3(0.72, 0.66, 0.60), curtain * 0.35);
   gl_FragColor = vec4(col, 1.0);
 }`;
 
@@ -127,16 +122,16 @@ varying vec3 vWorld; varying float vDepth;
 uniform float uTime; uniform vec3 uCam; uniform vec3 uSunDir; uniform vec3 uFogColor;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 void main() {
-  vec3 deep = vec3(0.03, 0.10, 0.24);
-  vec3 shallow = vec3(0.06, 0.30, 0.42);
+  vec3 deep = vec3(0.02, 0.32, 0.58);
+  vec3 shallow = vec3(0.10, 0.62, 0.72);
   float ripple = hash(floor(vWorld.xz * 0.55) + floor(uTime * 1.6));
   float ripple2 = hash(floor(vWorld.xz * 0.13) - floor(uTime * 0.7));
   vec3 col = mix(deep, shallow, ripple2 * 0.65);
   vec3 viewDir = normalize(vWorld - uCam);
   vec3 refl = reflect(viewDir, vec3(0.0, 1.0, 0.0));
   float glitter = pow(max(dot(refl, normalize(uSunDir)), 0.0), 90.0);
-  col += vec3(1.0, 0.55, 0.28) * glitter * (1.4 + ripple * 2.2);
-  col += vec3(0.35, 0.2, 0.55) * pow(max(dot(refl, vec3(0.0, 0.4, -0.9)), 0.0), 6.0) * 0.35;
+  col += vec3(1.0, 0.98, 0.90) * glitter * (1.2 + ripple * 2.0);
+  col += vec3(0.55, 0.80, 0.95) * pow(max(dot(refl, vec3(0.0, 0.4, -0.9)), 0.0), 6.0) * 0.30;
   col += vec3(0.9) * step(0.986, ripple) * 0.35;
   float fog = 1.0 - exp(-0.000115 * vDepth);
   gl_FragColor = vec4(mix(col, uFogColor, clamp(fog, 0.0, 1.0)), 1.0);
@@ -238,8 +233,8 @@ export class Renderer {
     this.sky = program(gl, SKY_VERT, SKY_FRAG);
     this.sea = program(gl, SEA_VERT, SEA_FRAG);
     this.points = program(gl, POINT_VERT, POINT_FRAG);
-    this.sunDir = [-0.62, 0.20, 0.38];   // low in the south-west: afterglow
-    this.fogColor = [0.42, 0.24, 0.42];
+    this.sunDir = [-0.45, 0.78, 0.35];   // high midday sun over the fireline
+    this.fogColor = [0.78, 0.88, 0.96];
     gl.enable(gl.DEPTH_TEST);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -324,8 +319,8 @@ export class Renderer {
     gl.uniformMatrix4fv(prog.uniforms.uMvp, false, viewProj);
     gl.uniformMatrix4fv(prog.uniforms.uModel, false, model);
     gl.uniform3fv(prog.uniforms.uSunDir, this.sunDir);
-    gl.uniform3fv(prog.uniforms.uSunColor, [1.15, 0.68, 0.44]);
-    gl.uniform3fv(prog.uniforms.uAmbient, [0.50, 0.43, 0.62]);
+    gl.uniform3fv(prog.uniforms.uSunColor, [1.05, 1.0, 0.92]);
+    gl.uniform3fv(prog.uniforms.uAmbient, [0.62, 0.68, 0.74]);
     gl.uniform3fv(prog.uniforms.uFogColor, this.fogColor);
     gl.uniform1f(prog.uniforms.uFogDensity, 0.000115);
     gl.uniform3fv(prog.uniforms.uTint, opts.tint || [1, 1, 1]);

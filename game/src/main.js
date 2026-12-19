@@ -150,7 +150,7 @@ function advanceLeg() {
   game.subRing = false;
   game.legIndex++;
   if (game.legIndex >= game.sortie.legs.length) {
-    finishSortie(true, 'Mail delivered, home before dark');
+    finishSortie(true, 'Fireline held, back at base');
   } else {
     sound.radioBlip();
     const next = currentLeg();
@@ -185,7 +185,7 @@ function finishSortie(good, title) {
   game.result = {
     good,
     title,
-    subtitle: good ? 'The harbour lights applaud in Morse.' : 'The mail is damp, but the pilot walks away.',
+    subtitle: good ? 'The ground crews cheer from the firebreak.' : 'The tanker is bent, but the pilot walks away.',
     grade: good ? grade.letter : '—',
     score: game.score,
     legsDone: Math.min(game.legIndex + (good ? 1 : 0), game.sortie.legs.length),
@@ -239,7 +239,7 @@ function checkObjectives(prev) {
   } else if (leg.kind === 'photo') {
     const dist = distanceTo(s, leg.target);
     if (dist < 270 && s.y > 85 && s.y < 205) {
-      award(leg.score, 'Lantern Light framed for the almanac');
+      award(leg.score, 'Smoke column surveyed for the crews');
       earnBadge('almanac');
       sound.ringChime(true);
       burst(leg.target.x, leg.target.y, leg.target.z, [1, 0.95, 0.7], 40, 14, 1.4, 3);
@@ -269,15 +269,15 @@ function updateCargo(dt) {
     const ring = activeRing();
     const off = ring ? Math.hypot(cargo.x - ring.x, cargo.z - ring.z) : 9999;
     sound.thud(false);
-    burst(cargo.x, cargo.y + 2, cargo.z, [0.9, 0.8, 0.6], 26, 9, 1.1, 2.4);
+    burst(cargo.x, cargo.y + 2, cargo.z, [0.35, 0.75, 1.0], 42, 11, 1.1, 2.6);
     if (leg && leg.kind === 'cargo') {
       if (off <= CARGO_DOCK.radius) {
-        award(leg.score + (off < 45 ? 250 : 0), off < 45 ? 'Crate on the dock boards!' : 'Cargo delivered to Pine Isle');
+        award(leg.score + (off < 45 ? 250 : 0), off < 45 ? 'Direct hit — fire knocked down!' : 'Water on the Pine Isle fire');
         earnBadge('postman');
       } else if (off <= CARGO_DOCK.radius * 2.2) {
-        award(250, 'Crate ashore, dockhands will fetch it');
+        award(250, 'Water ashore, crews will use what is left');
       } else {
-        toast('The crate is somewhere in the pines. Leg lost.', 5);
+        toast('The water fell in the pines. Leg lost.', 5);
       }
       advanceLeg();
     }
@@ -287,13 +287,13 @@ function updateCargo(dt) {
 function dropCargo() {
   const leg = currentLeg();
   if (!leg || leg.kind !== 'cargo' || game.cargo.state !== 'aboard') {
-    toast(game.cargo.state !== 'aboard' ? 'The crate is already away' : 'No cargo to drop on this leg', 3);
+    toast(game.cargo.state !== 'aboard' ? 'The tank is already empty' : 'No water to drop on this leg', 3);
     return;
   }
   const s = game.plane;
   game.cargo = { state: 'falling', x: s.x, y: s.y - 3, z: s.z, vy: s.vspeed };
   sound.cargoDrop();
-  toast('Crate away — watch it drift with the wind', 4);
+  toast('Water away — watch it drift with the wind', 4);
 }
 
 function handleActions() {
@@ -327,7 +327,7 @@ hudCanvas.addEventListener('pointerdown', (e) => {
   if (!id) return;
   if (id === 'fly' || id === 'again') startSortie();
   else if (id === 'howto') { game.returnMode = game.mode; game.mode = 'howto'; }
-  else if (id === 'daily') { daily = !daily; toast(daily ? 'Daily route: same isles for everyone today' : 'Free route: a fresh evening each flight', 3); }
+  else if (id === 'daily') { daily = !daily; toast(daily ? 'Daily route: same isles for everyone today' : 'Free route: a fresh sortie each flight', 3); }
   else if (id === 'back') game.mode = game.returnMode || 'menu';
   else if (id === 'resume') game.mode = 'flying';
   else if (id === 'restart') startSortie();
@@ -530,7 +530,7 @@ function drawWorld(time, w, h) {
 
 function clockText() {
   if (shot) return shot.preset.clock;
-  const start = 19 * 60 + 36;
+  const start = 11 * 60 + 36;
   const total = start + Math.floor(game.elapsed * 0.1);
   const hh = Math.floor(total / 60) % 24, mm = total % 60;
   return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
@@ -658,7 +658,7 @@ function frame() {
       weatherLabel: game.weather.label,
       windFromDeg: game.weather.windFromDeg,
       windKt: game.weather.windKt,
-      cameraLabel: `Camera: ${game.camera} (C) · cargo B · pause P`,
+      cameraLabel: `Camera: ${game.camera} (C) · water B · pause P`,
       target, targetBearing, targetScreen,
       targetLabel: target ? target.label : '',
       ringsLabel: `RINGS ${game.rings} · CENTRED ${game.centred}`,

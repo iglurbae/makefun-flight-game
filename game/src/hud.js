@@ -193,7 +193,7 @@ export function drawMinimap(g, x, y, size, plane, target, ringsDone) {
   g.closePath(); g.fill(); g.stroke();
   g.restore();
   g.restore();
-  label(g, 'EMBER ISLES', x + size / 2, y + 15, 13, AMBER);
+  label(g, 'FIRELINE ISLES', x + size / 2, y + 15, 13, AMBER);
   label(g, 'N', x + size - 16, y + 16, 15, CREAM);
   if (ringsDone) label(g, ringsDone, x + size / 2, y + size - 14, 13, TEAL);
 }

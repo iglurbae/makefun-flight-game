@@ -9,14 +9,14 @@ import { clamp, lerp, smoothstep, fbm, mulberry32, DEG } from './rng.js';
 import { terrainHeight, ISLANDS, RUNWAY, TOWN, LIGHTHOUSE, CARGO_DOCK, WORLD_SIZE, scatterPoints } from './world.js';
 
 const PALETTE = {
-  sand: [0.83, 0.66, 0.44],
-  grass: [0.16, 0.42, 0.30],
-  forest: [0.07, 0.30, 0.26],
-  rock: [0.38, 0.30, 0.42],
-  ash: [0.24, 0.20, 0.28],
-  snow: [0.92, 0.88, 0.95],
+  sand: [0.94, 0.80, 0.55],
+  grass: [0.30, 0.68, 0.28],
+  forest: [0.10, 0.48, 0.24],
+  rock: [0.55, 0.50, 0.48],
+  ash: [0.30, 0.26, 0.24],
+  snow: [0.98, 0.99, 1.0],
   lava: [1.0, 0.36, 0.08],
-  shallow: [0.10, 0.42, 0.46],
+  shallow: [0.16, 0.66, 0.72],
 };
 
 function mix3(a, b, t) { return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]; }

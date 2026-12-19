@@ -9,27 +9,27 @@ export const SHOT_PRESETS = {
     leg: 1, camera: 'chase',
     plane: { x: 130, y: 242, z: 945, headingDeg: 38, pitch: 0.05, roll: -0.16, speed: 68, throttle: 0.78 },
     ring: { x: 400, y: 230, z: 745, headingDeg: 38, radius: 54, label: 'Gull Rock' },
-    score: 300, clock: '19:42', toast: 'Thread Gull Rock — centre it for the bonus',
+    score: 300, clock: '11:42', toast: 'Spotter gate — centre it for the bonus',
   },
   // Cockpit on final approach: lit panel, runway edge lights ahead.
   cockpit: {
     leg: 5, camera: 'cockpit',
     plane: { x: -712, y: 152, z: 712, headingDeg: 225, pitch: -0.06, roll: 0.03, speed: 44, throttle: 0.34 },
-    ring: null, score: 3850, clock: '20:17', toast: 'Final approach — heading 225, gentle wins the grade',
+    ring: null, score: 3850, clock: '12:17', toast: 'Final approach — heading 225, gentle wins the grade',
   },
   // Banked slalom beside Cinder Peak, lava seams and ash column.
   ring: {
     leg: 4, camera: 'chase',
     plane: { x: 760, y: 470, z: -420, headingDeg: 52, pitch: 0.08, roll: 0.42, speed: 74, throttle: 0.86 },
-    ring: { x: 1120, y: 520, z: -760, headingDeg: 52, radius: 52, label: 'Cinder Peak' },
-    score: 2450, clock: '20:03', toast: 'Cinder Peak slalom — mind the ash column',
+    ring: { x: 1120, y: 520, z: -760, headingDeg: 52, radius: 52, label: 'Firebreak' },
+    score: 2450, clock: '12:03', toast: 'Firebreak slalom — mind the smoke column',
   },
   // Low over the harbour town at dusk, cargo leg, minimap and route showing.
   harbour: {
     leg: 2, camera: 'chase',
     plane: { x: -700, y: 198, z: 1110, headingDeg: 232, pitch: 0.02, roll: -0.24, speed: 61, throttle: 0.7 },
-    ring: { x: -1010, y: 182, z: 1430, headingDeg: 232, radius: 58, label: 'Harbour Town' },
-    score: 1150, clock: '19:51', toast: 'Over Harbour Town — cargo secured, Pine Isle next',
+    ring: { x: -1010, y: 182, z: 1430, headingDeg: 232, radius: 58, label: 'Base Town' },
+    score: 1150, clock: '11:51', toast: 'Over Base Town — water loaded, Pine Isle fire next',
   },
 };
 

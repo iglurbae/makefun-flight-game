@@ -5,8 +5,8 @@
 
 import { Geo } from './engine.js';
 
-const CREAM = [0.96, 0.90, 0.78];
-const CRIMSON = [0.78, 0.16, 0.20];
+const CREAM = [1.0, 0.78, 0.10];
+const CRIMSON = [0.88, 0.14, 0.10];
 const TEAL = [0.10, 0.48, 0.52];
 const DARK = [0.16, 0.15, 0.20];
 const GLASS = [0.55, 0.85, 0.95];

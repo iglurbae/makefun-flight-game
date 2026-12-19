@@ -27,9 +27,10 @@ export function hitButton(x, y) {
 }
 
 function titleBlock(g, w, y) {
-  label(g, 'AURORA HARBOR', w / 2, y, 74, CREAM);
-  label(g, 'N I G H T   P O S T   P I L O T', w / 2, y + 52, 26, AMBER);
-  label(g, 'Fly the evening mail over the Ember Isles — rings, cargo, one volcano, home before dark.', w / 2, y + 92, 19, TEAL);
+  label(g, 'WATER BOMBER', w / 2, y, 74, CREAM);
+  label(g, 'F I R E L I N E   R E S C U E', w / 2, y + 52, 26, AMBER);
+  label(g, 'Scoop, drop, survey: hold the fireline over bright islands at midday.', w / 2, y + 92, 19, TEAL);
+  label(g, '1  TAKE OFF      2  DROP WATER (B)      3  LAND GENTLE', w / 2, y + 124, 17, AMBER);
 }
 
 export function drawMenu(g, w, h, info) {
@@ -44,13 +45,13 @@ export function drawMenu(g, w, h, info) {
 
   const bw = 340, bx = w / 2 - bw / 2;
   let by = h * 0.42;
-  button(g, 'fly', bx, by, bw, 62, '✈  FLY THE MAIL RUN', true); by += 78;
+  button(g, 'fly', bx, by, bw, 62, '✈  FLY THE FIRELINE', true); by += 78;
   button(g, 'howto', bx, by, bw, 54, 'HOW TO FLY'); by += 68;
   button(g, 'daily', bx, by, bw, 54, info.daily ? 'DAILY ROUTE: ON' : 'DAILY ROUTE'); by += 78;
 
   panel(g, bx - 90, by, bw + 180, 118, 14);
-  label(g, `TONIGHT: ${info.weatherLabel.toUpperCase()} · WIND ${info.windFromDeg}°/${info.windKt} KT`, w / 2, by + 28, 17, TEAL);
-  label(g, info.best ? `Best sortie: ${info.best.score} pts · grade ${info.best.grade}` : 'No sorties flown yet. The harbour lights are lit for you.', w / 2, by + 58, 17, CREAM);
+  label(g, `TODAY: ${info.weatherLabel.toUpperCase()} · WIND ${info.windFromDeg}°/${info.windKt} KT`, w / 2, by + 28, 17, TEAL);
+  label(g, info.best ? `Best sortie: ${info.best.score} pts · grade ${info.best.grade}` : 'No sorties flown yet. The tanker is fuelled and loaded.', w / 2, by + 58, 17, CREAM);
   const badgeText = info.badges.length ? 'Badges: ' + info.badges.join(' · ') : 'Badges: none yet — thread a ring, grease a landing.';
   g.font = '500 15px "Segoe UI", system-ui, sans-serif';
   g.fillStyle = AMBER; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -65,13 +66,13 @@ export function drawHowTo(g, w, h) {
   const pw = Math.min(860, w - 80), ph = Math.min(620, h - 70);
   const px = (w - pw) / 2, py = (h - ph) / 2;
   panel(g, px, py, pw, ph, 18);
-  label(g, 'HOW TO FLY THE MAIL PLANE', w / 2, py + 44, 32, AMBER);
+  label(g, 'HOW TO FLY THE WATER BOMBER', w / 2, py + 44, 32, AMBER);
   const rows = [
     ['Shift / Ctrl', 'Throttle up / down (or mouse wheel)'],
     ['↓ / S  ·  ↑ / W', 'Pull back to climb · push to descend'],
     ['← → / A D', 'Bank left / right — banked turns, like a real wing'],
     ['Mouse drag', 'Steer: drag up to climb, sideways to bank'],
-    ['B', 'Drop the cargo crate through the dock ring'],
+    ['B', 'Release the water load through the fire ring'],
     ['C', 'Camera: chase → cockpit → orbit'],
     ['X', 'Wheel brakes on the strip'],
     ['P / Esc', 'Pause        M  mute        H  this page'],
@@ -85,7 +86,7 @@ export function drawHowTo(g, w, h) {
   y += 8;
   g.font = '500 17px "Segoe UI", system-ui, sans-serif';
   g.fillStyle = CREAM; g.textAlign = 'left'; g.textBaseline = 'middle';
-  wrapText(g, 'Six legs: take off, thread Gull Rock, drop cargo at Pine Isle, photograph Lantern Light, slalom Cinder Peak, and land home on heading 045. Fuel burns faster at full throttle, slow flight stalls, and the grade remembers every hard arrival. Centre the rings for bonuses.', px + 56, y, pw - 112, 24, 4);
+  wrapText(g, 'Six legs: take off, thread the spotter gate, drop water on the Pine Isle fire, survey the smoke, slalom the firebreak, and land at base on heading 045. Fuel burns faster at full throttle, slow flight stalls, and the grade remembers every hard arrival. Centre the rings for bonuses.', px + 56, y, pw - 112, 24, 4);
   button(g, 'back', w / 2 - 130, py + ph - 76, 260, 54, 'BACK', true);
 }
 
@@ -94,12 +95,12 @@ export function drawPause(g, w, h) {
   g.fillStyle = 'rgba(8,6,26,0.62)';
   g.fillRect(0, 0, w, h);
   label(g, 'PAUSED', w / 2, h * 0.30, 56, CREAM);
-  label(g, 'The mail is patient. The tide is not.', w / 2, h * 0.30 + 48, 19, TEAL);
+  label(g, 'The fireline waits for no one.', w / 2, h * 0.30 + 48, 19, TEAL);
   const bw = 320, bx = w / 2 - bw / 2;
   let by = h * 0.44;
   button(g, 'resume', bx, by, bw, 58, 'RESUME FLIGHT', true); by += 74;
   button(g, 'restart', bx, by, bw, 54, 'RESTART SORTIE'); by += 68;
-  button(g, 'menu', bx, by, bw, 54, 'BACK TO HARBOUR MENU');
+  button(g, 'menu', bx, by, bw, 54, 'BACK TO BASE MENU');
 }
 
 export function drawDebrief(g, w, h, result) {
@@ -142,5 +143,5 @@ export function drawDebrief(g, w, h, result) {
   }
   const bw = 300;
   button(g, 'again', w / 2 - bw - 14, py + ph - 80, bw, 58, 'FLY AGAIN', true);
-  button(g, 'menu', w / 2 + 14, py + ph - 80, bw, 58, 'HARBOUR MENU');
+  button(g, 'menu', w / 2 + 14, py + ph - 80, bw, 58, 'BASE MENU');
 }
