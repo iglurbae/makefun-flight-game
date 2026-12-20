@@ -137,4 +137,12 @@ check('grade: clean fast sortie earns S, wreck earns D', () => {
   assert.equal(bad.letter, 'D');
 });
 
+check('three sorties: scoop chain refills, survey doubles up', () => {
+  const scoop = planSortie(7, 'scoop');
+  assert.deepEqual(scoop.legs.map((l) => l.kind), ['takeoff', 'scoop', 'cargo', 'scoop', 'cargo', 'land']);
+  const survey = planSortie(7, 'survey');
+  assert.equal(survey.legs.filter((l) => l.kind === 'photo').length, 2);
+  assert.ok(scoop.parScore > 4000 && survey.parScore > 4000);
+});
+
 console.log(`\n${passed} checks passed`);

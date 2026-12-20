@@ -29,8 +29,8 @@ export function hitButton(x, y) {
 function titleBlock(g, w, y) {
   label(g, 'WATER BOMBER', w / 2, y, 74, CREAM);
   label(g, 'F I R E L I N E   R E S C U E', w / 2, y + 52, 26, AMBER);
-  label(g, 'Scoop, drop, survey: hold the fireline over bright islands at midday.', w / 2, y + 92, 19, TEAL);
-  label(g, '1  TAKE OFF      2  DROP WATER (B)      3  LAND GENTLE', w / 2, y + 124, 17, AMBER);
+  label(g, '7 islands · 3 sorties · scoop & drop chains · thermals · combo medals', w / 2, y + 92, 19, TEAL);
+  label(g, 'PICK A SORTIE (1/2/3)      DROP WATER (B)      LAND GENTLE', w / 2, y + 124, 17, AMBER);
 }
 
 export function drawMenu(g, w, h, info) {
@@ -44,8 +44,24 @@ export function drawMenu(g, w, h, info) {
   titleBlock(g, w, h * 0.16);
 
   const bw = 340, bx = w / 2 - bw / 2;
-  let by = h * 0.42;
-  button(g, 'fly', bx, by, bw, 62, '✈  FLY THE FIRELINE', true); by += 78;
+  let by = h * 0.36;
+  // Three sortie cards, selected one lit.
+  const cw = 300, gap = 18, totalW = cw * 3 + gap * 2, cx0 = w / 2 - totalW / 2;
+  (info.sorties || []).forEach((s, i) => {
+    const x = cx0 + i * (cw + gap);
+    buttons.push({ id: 'sortie' + i, x, y: by, w: cw, h: 86 });
+    g.beginPath(); g.roundRect(x, by, cw, 86, 14);
+    g.fillStyle = info.sortieId === s.id ? 'rgba(194,42,48,0.92)' : 'rgba(24,22,52,0.88)';
+    g.fill();
+    g.strokeStyle = info.sortieId === s.id ? '#ffd98a' : 'rgba(255,217,138,0.55)';
+    g.lineWidth = 2; g.stroke();
+    label(g, `${i + 1} · ${s.name.toUpperCase()}`, x + cw / 2, by + 26, 19, '#fff4e0');
+    g.font = '500 14px "Segoe UI", system-ui, sans-serif';
+    g.fillStyle = 'rgba(255,244,224,0.9)'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    wrapText(g, s.blurb, x + cw / 2, by + 52, cw - 32, 17, 2);
+  });
+  by += 102;
+  button(g, 'fly', bx, by, bw, 62, '✈  FLY THE SORTIE', true); by += 78;
   button(g, 'howto', bx, by, bw, 54, 'HOW TO FLY'); by += 68;
   button(g, 'daily', bx, by, bw, 54, info.daily ? 'DAILY ROUTE: ON' : 'DAILY ROUTE'); by += 78;
 
@@ -127,6 +143,7 @@ export function drawDebrief(g, w, h, result) {
     ['Score', `${result.score} pts`],
     ['Legs completed', `${result.legsDone} / ${result.legsTotal}`],
     ['Rings threaded', `${result.rings} (${result.centred} centred)`],
+    ['Best combo chain', `${result.bestCombo || 0} quality hits`],
     ['Sortie time', result.timeText],
     ['Airframe damage', `${Math.round(result.damage)}%`],
     ['Fuel remaining', `${Math.round(result.fuel)} L`],

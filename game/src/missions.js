@@ -9,9 +9,23 @@ function ringAt(place, headingDeg, radius = 46) {
   return { x: place.x, y: place.y, z: place.z, heading: headingDeg * DEG, radius, label: place.label };
 }
 
+export const SORTIES = [
+  { id: 'fireline', name: 'Fireline Rescue', blurb: 'Spotter gate, one big drop, smoke survey, slalom home' },
+  { id: 'scoop', name: 'Scoop & Drop Chain', blurb: 'Scoop low over the sea, drop, scoop again, drop again' },
+  { id: 'survey', name: 'Smoke Survey', blurb: 'Two photo surveys and a ridge run between the peaks' },
+];
+
+// Rising midday thermals over the sun-baked islands: fly through one and
+// the wing climbs for free. main.js applies the lift and HUD callout.
+export const THERMALS = [
+  { x: 420, z: 760, radius: 190, lift: 4.2, label: 'Gull Rock thermal' },
+  { x: 1350, z: -1050, radius: 230, lift: 5.0, label: 'Cinder Peak thermal' },
+  { x: -420, z: -620, radius: 200, lift: 3.8, label: 'Pine Isle thermal' },
+];
+
 // The sortie: an ordered list of objectives. kind drives the checker in
-// main.js: 'takeoff' | 'ring' | 'cargo' | 'photo' | 'land'.
-export function planSortie(seed) {
+// main.js: 'takeoff' | 'ring' | 'cargo' | 'scoop' | 'photo' | 'land'.
+export function planSortie(seed, sortieId = 'fireline') {
   const rand = mulberry32(seed * 7919 + 13);
   const jitter = (place, spread, lift = 0) => ({
     x: place.x + (rand() * 2 - 1) * spread,
@@ -19,6 +33,38 @@ export function planSortie(seed) {
     z: place.z + (rand() * 2 - 1) * spread,
     label: place.label,
   });
+  const takeoff = {
+    kind: 'takeoff', title: 'Wheels up, Base Isle',
+    brief: 'Full throttle (Shift), ease back at 65 kt. The fireline is moving.',
+    score: 300,
+  };
+  const land = {
+    kind: 'land', title: 'Back to base',
+    brief: 'Land on the Base strip, heading 045 or 225. Gentle wins the grade.',
+    score: 1000,
+  };
+  if (sortieId === 'scoop') {
+    const legs = [
+      takeoff,
+      { kind: 'scoop', title: 'Scoop run off Gull Rock', brief: 'Skim the scoop gate low over the sea to fill the tank.', ring: ringAt(jitter(PLACES.gull, 90), 35, 52), score: 550 },
+      { kind: 'cargo', title: 'First drop: Pine Isle fire', brief: 'Release the water load through the fire ring. Press B.', ring: ringAt(jitter(PLACES.pineDock, 60), 80, 58), score: 800 },
+      { kind: 'scoop', title: 'Scoop again at Widow Shoal', brief: 'Second fill: thread the low gate, tank refills.', ring: ringAt(jitter(PLACES.widow, 100), 190, 52), score: 550 },
+      { kind: 'cargo', title: 'Second drop: Cinder firebreak', brief: 'Drop on the burning peak firebreak. Press B.', ring: ringAt(jitter(PLACES.cinder, 160, 30), 120, 58), score: 850 },
+      land,
+    ];
+    return { legs, parScore: legs.reduce((s, l) => s + l.score, 0) + 1100, parSeconds: 680, sortieId };
+  }
+  if (sortieId === 'survey') {
+    const legs = [
+      takeoff,
+      { kind: 'photo', title: 'Survey the lookout smoke', brief: 'Pass within 260 m of the lookout tower, 90–190 m up.', target: { ...PLACES.lantern }, score: 650 },
+      { kind: 'ring', title: 'Ridge gate at Gull Rock', brief: 'Centre it to keep the combo chain alive.', ring: ringAt(jitter(PLACES.gull, 120), 35), score: 500 },
+      { kind: 'photo', title: 'Survey the Pine Isle burn scar', brief: 'Low pass over the Pine Isle dock, 90–190 m up.', target: { ...PLACES.pineDock }, score: 650 },
+      { kind: 'ring', title: 'Peak slalom', brief: 'Two gates around the burning peak. Ride the thermal.', ring: ringAt(jitter(PLACES.cinder, 260, 40), 120, 52), score: 700, then: { ring: ringAt(jitter(PLACES.widow, 140), 190, 48), score: 700 } },
+      land,
+    ];
+    return { legs, parScore: legs.reduce((s, l) => s + l.score + (l.then ? l.then.score : 0), 0) + 900, parSeconds: 640, sortieId };
+  }
   const legs = [
     {
       kind: 'takeoff', title: 'Wheels up, Base Isle',
@@ -53,7 +99,7 @@ export function planSortie(seed) {
     },
   ];
   const parScore = legs.reduce((sum, l) => sum + l.score + (l.then ? l.then.score : 0), 0) + 900;
-  return { legs, parScore, parSeconds: 620 };
+  return { legs, parScore, parSeconds: 620, sortieId };
 }
 
 // Weather for the evening: a steady breeze plus gust strength, from the seed.

@@ -16,7 +16,7 @@ export class Input {
       const action = {
         p: 'pause', escape: 'pause', c: 'camera', b: 'cargo', m: 'mute',
         h: 'help', r: 'restart', enter: 'confirm', ' ': 'confirm',
-        f: 'flap', g: 'gear',
+        f: 'flap', g: 'gear', 1: 'sortie0', 2: 'sortie1', 3: 'sortie2',
       }[k];
       if (action) this.actions.push(action);
       if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();

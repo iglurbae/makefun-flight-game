@@ -9,7 +9,7 @@ import { PLACES, LIGHTHOUSE, CARGO_DOCK, terrainHeight } from './world.js';
 import { buildTerrainGeo, buildStaticWorld, buildClouds, makeWindowTexture, makeCloudTexture } from './scenery.js';
 import { buildAircraftGeo, buildPropellerGeo, buildPropBlurGeo, buildRingGeo, buildCrateGeo } from './aircraft.js';
 import { newPlaneState, stepPlane, forwardVector, headingDeg, ringPass, distanceTo, sortieGrade } from './physics.js';
-import { planSortie, planWeather, BADGES } from './missions.js';
+import { planSortie, planWeather, BADGES, SORTIES, THERMALS } from './missions.js';
 import { drawFlightHud } from './hud.js';
 import { drawMenu, drawHowTo, drawPause, drawDebrief, hitButton } from './screens.js';
 import { Input } from './input.js';
@@ -66,6 +66,10 @@ const game = {
   score: 0,
   rings: 0,
   centred: 0,
+  sortieId: 'fireline',
+  combo: 0,
+  bestCombo: 0,
+  inThermal: '',
   cargo: { state: 'aboard', x: 0, y: 0, z: 0, vy: 0 },
   camera: 'chase',
   camPos: [-1450, 90, 1520],
@@ -117,7 +121,10 @@ function toast(text, seconds = 4.5) {
 
 function startSortie() {
   seed = daily ? dailySeed() : (Math.random() * 1e9) | 0;
-  game.sortie = planSortie(seed);
+  game.sortie = planSortie(seed, game.sortieId);
+  game.combo = 0;
+  game.bestCombo = 0;
+  game.inThermal = '';
   game.weather = planWeather(seed);
   game.plane = newPlaneState(PLACES.runwayStart());
   game.legIndex = 0;
@@ -135,9 +142,18 @@ function startSortie() {
   toast('Leg 1 — full throttle (Shift), pull back at 65 kt', 6);
 }
 
-function award(points, why) {
-  game.score += points;
-  toast(`+${points} · ${why}`, 4.5);
+// Combo chain: quality hits (centred ring, direct drop, clean survey)
+// build the chain; each link adds +25% up to double points. A plain leg
+// keeps the chain, a missed leg breaks it.
+function award(points, why, quality = false) {
+  if (quality) {
+    game.combo++;
+    game.bestCombo = Math.max(game.bestCombo, game.combo);
+  }
+  const mult = 1 + 0.25 * Math.min(game.combo, 4);
+  const total = Math.round(points * mult);
+  game.score += total;
+  toast(`+${total}${mult > 1 ? ` (combo x${mult.toFixed(2).replace(/0$/, '')})` : ''} · ${why}`, 4.5);
 }
 
 function advanceLeg() {
@@ -192,6 +208,7 @@ function finishSortie(good, title) {
     legsTotal: game.sortie.legs.length,
     rings: game.rings,
     centred: game.centred,
+    bestCombo: game.bestCombo,
     timeText: `${mins}:${String(secs).padStart(2, '0')}`,
     damage: s.damage,
     fuel: s.fuel,
@@ -224,13 +241,18 @@ function checkObjectives(prev) {
   const s = game.plane;
   if (!leg) return;
   const ring = activeRing();
-  if (leg.kind === 'ring' && ring) {
+  if ((leg.kind === 'ring' || leg.kind === 'scoop') && ring) {
     const pass = ringPass(prev, s, ring);
     if (pass) {
       game.rings++;
       if (pass.centred) game.centred++;
       const base = game.subRing ? leg.then.score : leg.score;
-      award(base + (pass.centred ? 250 : 0), pass.centred ? 'Centred it! Threaded the needle' : `${ring.label} gate cleared`);
+      if (leg.kind === 'scoop') {
+        game.cargo = { state: 'aboard', x: 0, y: 0, z: 0, vy: 0 };
+        award(base + (pass.centred ? 250 : 0), 'Tank full — scoop run complete', pass.centred);
+      } else {
+        award(base + (pass.centred ? 250 : 0), pass.centred ? 'Centred it! Threaded the needle' : `${ring.label} gate cleared`, pass.centred);
+      }
       burst(ring.x, ring.y, ring.z, pass.centred ? [1, 0.9, 0.45] : [0.5, 0.95, 0.85], 56, 20, 1.6, 3);
       sound.ringChime(pass.centred);
       if (game.centred >= 3) earnBadge('centred');
@@ -239,7 +261,7 @@ function checkObjectives(prev) {
   } else if (leg.kind === 'photo') {
     const dist = distanceTo(s, leg.target);
     if (dist < 270 && s.y > 85 && s.y < 205) {
-      award(leg.score, 'Smoke column surveyed for the crews');
+      award(leg.score, 'Smoke column surveyed for the crews', true);
       earnBadge('almanac');
       sound.ringChime(true);
       burst(leg.target.x, leg.target.y, leg.target.z, [1, 0.95, 0.7], 40, 14, 1.4, 3);
@@ -272,12 +294,13 @@ function updateCargo(dt) {
     burst(cargo.x, cargo.y + 2, cargo.z, [0.35, 0.75, 1.0], 42, 11, 1.1, 2.6);
     if (leg && leg.kind === 'cargo') {
       if (off <= CARGO_DOCK.radius) {
-        award(leg.score + (off < 45 ? 250 : 0), off < 45 ? 'Direct hit — fire knocked down!' : 'Water on the Pine Isle fire');
+        award(leg.score + (off < 45 ? 250 : 0), off < 45 ? 'Direct hit — fire knocked down!' : 'Water on the fire', off < 45);
         earnBadge('postman');
       } else if (off <= CARGO_DOCK.radius * 2.2) {
         award(250, 'Water ashore, crews will use what is left');
       } else {
-        toast('The water fell in the pines. Leg lost.', 5);
+        game.combo = 0;
+        toast('The water fell in the pines. Leg lost, combo broken.', 5);
       }
       advanceLeg();
     }
@@ -299,7 +322,11 @@ function dropCargo() {
 function handleActions() {
   for (const action of input.drainActions()) {
     if (action === 'pointer' || action === 'confirm') sound.unlock();
-    if (game.mode === 'menu' && (action === 'confirm')) startSortie();
+    if (game.mode === 'menu' && action.startsWith('sortie')) {
+      game.sortieId = SORTIES[Number(action.slice(6))].id;
+      toast(`Sortie: ${SORTIES[Number(action.slice(6))].name}`, 3);
+    }
+    else if (game.mode === 'menu' && (action === 'confirm')) startSortie();
     else if (game.mode === 'flying') {
       if (action === 'pause') game.mode = 'paused';
       else if (action === 'camera') {
@@ -325,7 +352,8 @@ hudCanvas.addEventListener('pointerdown', (e) => {
   const rect = hudCanvas.getBoundingClientRect();
   const id = hitButton(e.clientX - rect.left, e.clientY - rect.top);
   if (!id) return;
-  if (id === 'fly' || id === 'again') startSortie();
+  if (id.startsWith('sortie')) { game.sortieId = SORTIES[Number(id.slice(6))].id; toast(`Sortie: ${SORTIES[Number(id.slice(6))].name}`, 3); }
+  else if (id === 'fly' || id === 'again') startSortie();
   else if (id === 'howto') { game.returnMode = game.mode; game.mode = 'howto'; }
   else if (id === 'daily') { daily = !daily; toast(daily ? 'Daily route: same isles for everyone today' : 'Free route: a fresh sortie each flight', 3); }
   else if (id === 'back') game.mode = game.returnMode || 'menu';
@@ -560,6 +588,17 @@ function frame() {
         windX: game.weather.windX, windZ: game.weather.windZ,
         gust: game.plane.onGround ? 0 : gust,
       });
+      // Midday thermals: free lift inside the column over each island.
+      game.inThermal = '';
+      if (!game.plane.onGround) {
+        for (const th of THERMALS) {
+          if (Math.hypot(game.plane.x - th.x, game.plane.z - th.z) < th.radius) {
+            game.plane.y += th.lift * step;
+            game.inThermal = th.label;
+            break;
+          }
+        }
+      }
       const events = game.plane.events || [];
       for (const ev of events) {
         if (ev === 'takeoff') {
@@ -633,6 +672,8 @@ function frame() {
       best: game.best,
       badges: BADGES.filter((b) => game.badgesEarned.has(b.id)).map((b) => b.name),
       daily,
+      sorties: SORTIES,
+      sortieId: game.sortieId,
     });
   } else if (game.mode === 'howto') {
     drawHowTo(hud, w, h);
@@ -661,7 +702,7 @@ function frame() {
       cameraLabel: `Camera: ${game.camera} (C) · water B · pause P`,
       target, targetBearing, targetScreen,
       targetLabel: target ? target.label : '',
-      ringsLabel: `RINGS ${game.rings} · CENTRED ${game.centred}`,
+      ringsLabel: `RINGS ${game.rings} · CENTRED ${game.centred} · COMBO x${(1 + 0.25 * Math.min(game.combo, 4)).toFixed(2).replace(/0$/, '')}${game.inThermal ? ' · ↑ ' + game.inThermal.toUpperCase() : ''}`,
       warning: game.warning,
       toast: now < game.toastUntil ? game.toast : '',
     });

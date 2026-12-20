@@ -5,11 +5,15 @@
 [![reward](https://make.fun/badge/best-flight-game-20261219-1200/iglurbae/makefun-flight-game/reward.svg)](https://make.fun/c/best-flight-game-20261219-1200)
 
 Midday over the Fireline Isles, and the pine forest is burning. Fly the
-yellow-and-red water bomber: take off from Base Isle, thread the spotter gate
-at Gull Rock, release your water load onto the Pine Isle fire, survey the
-smoke column at the lookout, slalom the firebreak gates around the burning
-peak, and land back at base. Fuel, stall, crosswind, airframe damage and a
-letter grade all remember how you flew.
+yellow-and-red water bomber across seven bright islands in **three
+sorties** (pick with 1/2/3 or the menu cards): **Fireline Rescue** (spotter
+gate, one big drop, smoke survey, firebreak slalom), **Scoop & Drop Chain**
+(skim low scoop gates to refill the tank between two drops), and **Smoke
+Survey** (two photo surveys and a ridge run). Quality hits — centred rings,
+direct drops, clean surveys — build a **combo chain** worth up to double
+points, midday **thermals** over three islands give free lift, and fuel,
+stall, crosswind, airframe damage and an S/A/B/C medal grade all remember
+how you flew.
 
 A complete flight game in the browser: raw WebGL terrain (seven procedural
 islands in bright midday light, a base town, pine forests, a smoking peak),
@@ -36,6 +40,7 @@ Or serve `game/` with any static file server and open `game/index.html`.
 | ↓ / S · ↑ / W | Pull back to climb · push to descend |
 | ← → / A D | Bank left / right |
 | Mouse drag | Steer (up climbs, sideways banks) |
+| 1 / 2 / 3 | Pick sortie in the menu |
 | B | Release the water load |
 | C | Camera: chase → cockpit → orbit |
 | X | Wheel brakes |
